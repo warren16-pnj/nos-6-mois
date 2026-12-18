@@ -1,0 +1,166 @@
+:root {
+  --fond: #2b1622;
+  --fond2: #43202f;
+  --carte: #fff8f3;
+  --texte: #3a2230;
+  --rose: #e8577e;
+  --rose-clair: #ffd6e0;
+  --or: #f2c46d;
+  --doux: #8c6b7a;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { background: var(--fond) radial-gradient(circle at 50% 0%, var(--fond2), var(--fond) 600px) no-repeat; }
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--carte);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(24px + var(--sa-top, env(safe-area-inset-top))) 18px calc(40px + var(--sa-bottom, env(safe-area-inset-bottom)));
+}
+
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; margin: 0; }
+h1 { font-size: 2.2rem; text-align: center; }
+.sous-titre { text-align: center; color: var(--rose-clair); margin: 6px 0 28px; }
+
+/* ---------- Écran du code ---------- */
+.porte {
+  min-height: 80vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; gap: 14px;
+}
+.coeur { font-size: 4rem; animation: bat 1.4s infinite; }
+@keyframes bat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } }
+
+input[type=text], input[type=password] {
+  width: 100%; max-width: 320px;
+  font-size: 1.1rem; padding: 14px 16px;
+  border-radius: 14px; border: 2px solid transparent;
+  background: #fff; color: var(--texte); outline: none; text-align: center;
+}
+input:focus { border-color: var(--rose); }
+
+button {
+  font: inherit; font-size: 1.05rem;
+  padding: 13px 26px; border-radius: 14px; border: 0;
+  background: var(--rose); color: #fff; cursor: pointer;
+}
+button.secondaire { background: transparent; color: var(--doux); padding: 8px; font-size: .9rem; text-decoration: underline; }
+.indice { color: var(--rose-clair); font-size: .95rem; font-style: italic; }
+.erreur { animation: secoue .4s; }
+@keyframes secoue { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
+
+/* ---------- Liste des mois ---------- */
+.mois-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mois-tuile {
+  aspect-ratio: 1; border-radius: 20px; overflow: hidden; position: relative;
+  background: var(--fond2); border: 0; padding: 0; color: #fff; text-align: left;
+}
+.mois-tuile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mois-tuile .bandeau {
+  position: absolute; inset: auto 0 0 0; padding: 12px 14px;
+  background: linear-gradient(transparent, rgba(0,0,0,.7));
+}
+.mois-tuile .bandeau b { display: block; font-family: Georgia, serif; font-size: 1.2rem; font-weight: normal; }
+.mois-tuile .bandeau small { opacity: .85; }
+/* Dernier mois seul sur sa ligne : il prend toute la largeur */
+.mois-tuile:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+.mois-tuile.verrou { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; opacity: .55; }
+.mois-tuile.verrou span { font-size: 2.2rem; }
+.mois-tuile.verrou b { font-family: Georgia, serif; font-weight: normal; font-size: 1.1rem; }
+
+.progression { text-align: center; color: var(--rose-clair); margin: 22px 0 0; font-size: .95rem; }
+.final {
+  margin-top: 26px; padding: 22px; border-radius: 20px;
+  background: var(--carte); color: var(--texte); text-align: center;
+  font-family: Georgia, serif; font-size: 1.15rem; line-height: 1.5;
+}
+
+/* ---------- Page d'un mois ---------- */
+.retour { background: none; color: var(--rose-clair); padding: 0 0 14px; font-size: 1rem; }
+.entete-mois { text-align: center; margin-bottom: 20px; }
+.entete-mois h2 { font-size: 2rem; }
+.entete-mois p { color: var(--rose-clair); margin: 6px 0 0; }
+.message { text-align: center; font-style: italic; margin: 0 0 22px; line-height: 1.5; }
+
+.photo {
+  background: var(--carte); color: var(--texte);
+  padding: 10px 10px 14px; border-radius: 6px; margin: 0 auto 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  transform: rotate(var(--r, 0deg));
+}
+.photo img { width: 100%; display: block; border-radius: 2px; cursor: zoom-in; }
+.photo figcaption { text-align: center; margin-top: 10px; font-family: Georgia, serif; }
+
+.devinette {
+  margin-top: 30px; padding: 22px 18px; border-radius: 20px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+  display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+}
+.devinette h3 { font-size: 1.4rem; color: var(--or); }
+.devinette .question { font-size: 1.1rem; margin: 0; }
+.devinette img { width: 100%; border-radius: 12px; }
+.bravo { color: var(--or); font-size: 1.1rem; }
+
+/* ---------- Visionneuse ---------- */
+.visionneuse {
+  position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+}
+.visionneuse[hidden] { display: none; }
+.visionneuse img { max-width: 100%; max-height: 82vh; object-fit: contain; }
+.visionneuse .legende { margin-top: 14px; font-family: Georgia, serif; }
+.visionneuse .fermer {
+  position: absolute; top: calc(12px + var(--sa-top, env(safe-area-inset-top))); right: 14px;
+  background: none; font-size: 2.4rem; padding: 4px 12px;
+}
+
+/* ---------- Confettis ---------- */
+.coeur-vole {
+  position: fixed; bottom: -40px; font-size: 1.8rem; pointer-events: none; z-index: 20;
+  animation: monte 2.6s ease-out forwards;
+}
+@keyframes monte { to { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
+
+/* ---------- Photos portrait / paysage : jamais plus hautes que l'écran ---------- */
+.photo { width: fit-content; max-width: 100%; }
+.photo img { width: auto; max-width: 100%; max-height: 72vh; margin: 0 auto; }
+.devinette img { width: auto; max-width: 100%; max-height: 60vh; }
+
+/* ---------- Grand écran (iPad, téléphone en paysage) ---------- */
+@media (min-width: 700px) {
+  main { max-width: 980px; padding-left: 28px; padding-right: 28px; }
+  .mois-liste { grid-template-columns: repeat(3, 1fr); }
+  .mois-tuile:last-child:nth-child(3n+1) { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
+  .mois-tuile:last-child:nth-child(odd):not(:nth-child(3n+1)) { grid-column: auto; aspect-ratio: 1; }
+  .galerie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: center; }
+  .galerie .photo { margin-bottom: 0; }
+  .devinette { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .final { max-width: 640px; margin-left: auto; margin-right: auto; }
+}
+/* Téléphone couché : écran bas, on réduit les marges et la hauteur des photos */
+@media (orientation: landscape) and (max-height: 500px) {
+  main { padding-top: calc(12px + var(--sa-top, env(safe-area-inset-top))); }
+  .mois-liste { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+  .mois-liste .mois-tuile:last-child { grid-column: auto; aspect-ratio: 1; }
+  .mois-tuile .bandeau { padding: 8px; }
+  .mois-tuile .bandeau b { font-size: .95rem; }
+  .mois-tuile .bandeau small { font-size: .7rem; }
+  .photo img { max-height: 78vh; }
+  .porte { min-height: 90vh; gap: 8px; }
+  .coeur { font-size: 2.4rem; }
+  .sous-titre { margin-bottom: 14px; }
+  main { padding-left: calc(24px + var(--sa-left, env(safe-area-inset-left))); padding-right: calc(24px + var(--sa-right, env(safe-area-inset-right))); }
+}
+
+/* Vidéos, photo débloquée */
+.photo video { width: auto; max-width: 100%; max-height: 72vh; display: block; margin: 0 auto; border-radius: 2px; background: #000; }
+.devinette .photo { margin: 6px auto; }
+.devinette .photo img { border-radius: 2px; }
+.devinette .revele { color: var(--or); font-weight: 600; margin: 10px 0 0; }
