@@ -15,7 +15,7 @@
   // Progression sauvegardée sur le téléphone :
   // cles[i] = clé du niveau i débloqué (niveau nbMois = message final)
   // code / reponses = pour tout redébloquer si l'album a été rechiffré depuis.
-  const etat = Object.assign({ cles: [], code: "", reponses: [] }, lire());
+  const etat = Object.assign({ cles: [], code: "", reponses: [], masque: false }, lire());
   function lire() { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch { return {}; } }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* aperçu sans stockage */ } }
 
@@ -194,11 +194,22 @@
       bas = el("p", { class: "progression" }, `${etat.cles.length} / ${n} mois débloqués — résous la devinette pour ouvrir le suivant`);
     }
     rendre(
-      el("h1", {}, GENERAL.titre),
+      el("h1", {}, coeurSecret(), el("span", {}, GENERAL.titre), coeurSecret()),
       el("p", { class: "sous-titre" }, GENERAL.sousTitre),
       el("div", { class: "mois-liste" }, tuiles),
       bas,
     );
+  }
+
+  // Petits cœurs autour du titre : une fois tout débloqué, ils masquent / réaffichent les textes.
+  function coeurSecret() {
+    return el("button", { class: "coeur-secret", "aria-label": "", onclick: () => {
+      if (etat.cles.length <= INDEX.nbMois) return; // pas encore tout débloqué : rien ne se passe
+      etat.masque = !etat.masque; sauver(); appliquerMasque();
+    } }, "♥");
+  }
+  function appliquerMasque() {
+    document.body.classList.toggle("sans-textes", !!etat.masque && etat.cles.length > (INDEX ? INDEX.nbMois : 1e9));
   }
 
   // ---------- Écran 3 : un mois ----------
@@ -284,6 +295,7 @@
       if (!etat.cles.length) return ecranCode();
       if (!GENERAL.titre) GENERAL = await lireJson(INDEX.general, 0);
       document.title = GENERAL.titre;
+      appliquerMasque();
       const m = /^#mois-(\d+)$/.exec(location.hash);
       const i = m ? Number(m[1]) - 1 : -1;
       if (i >= 0 && i < INDEX.nbMois && i < etat.cles.length) await ecranMois(i);
