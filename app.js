@@ -123,7 +123,7 @@
   }
   function polaroid(p, niveau, k) {
     const video = p.type && p.type.startsWith("video/");
-    return el("figure", { class: "photo", style: `--r:${k % 2 ? 1.2 : -1.2}deg` },
+    return el("figure", { class: "photo" + (p.pudique ? " pudique" : ""), style: `--r:${k % 2 ? 1.2 : -1.2}deg` },
       img(p, niveau, video ? {} : { loading: "lazy", onclick: () => ouvrir(p, niveau) }),
       p.legende ? el("figcaption", {}, p.legende) : null,
     );
@@ -206,7 +206,14 @@
     return el("button", { class: "coeur-secret", "aria-label": "", onclick: () => {
       if (etat.cles.length <= INDEX.nbMois) return; // pas encore tout débloqué : rien ne se passe
       etat.masque = !etat.masque; sauver(); appliquerMasque();
+      bulle(etat.masque ? "Commentaires et photos cachés 🙈" : "Commentaires et photos affichés ❤️");
     } }, "♥");
+  }
+  function bulle(texte) {
+    document.querySelectorAll(".bulle").forEach((b) => b.remove());
+    const b = el("div", { class: "bulle", role: "status" }, texte);
+    document.body.append(b);
+    setTimeout(() => b.remove(), 2200);
   }
   function appliquerMasque() {
     document.body.classList.toggle("sans-textes", !!etat.masque && etat.cles.length > (INDEX ? INDEX.nbMois : 1e9));
