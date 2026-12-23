@@ -177,3 +177,10 @@ h1 { display: flex; align-items: center; justify-content: center; gap: .45em; }
   animation: bulle 2.2s ease forwards;
 }
 @keyframes bulle { 0% { opacity: 0; transform: translate(-50%, -8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+/* Animations de bonne réponse */
+.particule { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); will-change: transform, opacity; }
+.devoile { animation: devoile 1.1s ease 1.1s both; }
+@keyframes devoile { from { opacity: 0; filter: blur(14px); transform: scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
+.photo.devoile { animation-name: devoile-photo; }
+@keyframes devoile-photo { from { opacity: 0; filter: blur(18px); transform: scale(.9) rotate(var(--r, 0deg)); } to { opacity: 1; filter: blur(0); transform: rotate(var(--r, 0deg)); } }

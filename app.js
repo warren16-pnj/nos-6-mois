@@ -235,7 +235,7 @@
     if (d) d.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
   }
 
-  function blocDevinette(m, i) {
+  function blocDevinette(m, i, celebrer = false) {
     const d = m.devinette;
     const dernier = i === INDEX.nbMois - 1;
     const recompense = dernier ? "le message final 💌" : (INDEX.titres && INDEX.titres[i + 1]) || `le mois ${i + 2}`;
@@ -250,9 +250,22 @@
         : el("button", { onclick: () => (location.hash = "mois-" + (i + 2)) }, `Ouvrir ${recompense} →`);
       const apres = d.apres ? lireJson(d.apres, i + 1).catch(() => null) : Promise.resolve(null);
       apres.then((a) => {
-        if (d.photo) bloc.append(polaroid({ ...d.photo, legende: (a && a.legendePhoto) || "" }, i, 0));
-        if (a && a.photo) bloc.append(el("p", { class: "revele" }, "📸 Photo débloquée"), polaroid({ ...a.photo, legende: a.legende }, i + 1, 1));
-        bloc.append(suite);
+        const devoile = (n) => { if (celebrer && n) n.classList.add("devoile"); return n; };
+        if (d.photo) {
+          const f = polaroid({ ...d.photo, legende: (a && a.legendePhoto) || "" }, i, 0);
+          devoile(f.querySelector("figcaption"));
+          bloc.append(f);
+        }
+        if (a && a.photo) bloc.append(devoile(el("p", { class: "revele" }, "📸 Photo débloquée")), devoile(polaroid({ ...a.photo, legende: a.legende }, i + 1, 1)));
+        bloc.append(devoile(suite));
+        if (celebrer) requestAnimationFrame(() => {
+          const cible = bloc.querySelector(".photo.devoile") || bloc.querySelector(".photo") || bloc;
+          const viser = () => cible.scrollIntoView({ behavior: "smooth", block: "center" });
+          viser();
+          const im = cible.querySelector("img");
+          if (im && !(im.complete && im.naturalHeight)) im.addEventListener("load", viser, { once: true }); // recentre quand la photo a sa taille
+          celebration(i);
+        });
       });
       return bloc;
     }
@@ -267,9 +280,10 @@
       const cle = await essayer(champ.value, d.sel, d.cles);
       bouton.disabled = false; bouton.textContent = "Valider";
       if (cle) {
-        etat.cles[i + 1] = cle; etat.reponses.push(champ.value); sauver(); pluieDeCoeurs();
-        allerADevinette = true;
-        afficher();
+        etat.cles[i + 1] = cle; etat.reponses.push(champ.value); sauver();
+        // On reste sur l'énigme : seul ce bloc est remplacé, avec son animation.
+        const nouveau = blocDevinette(m, i, true);
+        blocQuestion.replaceWith(nouveau);
       } else {
         essais++; secouer(champ); champ.value = "";
         if (d.indice && essais >= 2) indice.hidden = false;
@@ -278,13 +292,88 @@
     bouton.addEventListener("click", valider);
     champ.addEventListener("keydown", (e) => e.key === "Enter" && valider());
 
-    return el("div", { class: "devinette" },
+    const blocQuestion = el("div", { class: "devinette" },
       el("h3", {}, "🔐 Devinette"),
       el("p", { class: "question" }, d.question),
       d.photo ? polaroid({ ...d.photo, legende: "" }, i, 0) : null,
       champ, bouton, indice,
       el("small", { class: "indice" }, "Bonne réponse = " + recompense),
     );
+    return blocQuestion;
+  }
+
+  // ---------- Animations de bonne réponse : une différente par mois ----------
+  function particule(txt, x, y, images, opts) {
+    const n = el("div", { class: "particule", style: `left:${x}px;top:${y}px;font-size:${opts.taille || 1.6}rem` }, txt);
+    document.body.append(n);
+    const a = n.animate(images, { duration: opts.duree || 1400, delay: opts.delai || 0, easing: opts.easing || "cubic-bezier(.2,.7,.3,1)", fill: "both" });
+    a.onfinish = () => n.remove();
+    setTimeout(() => n.remove(), (opts.duree || 1400) + (opts.delai || 0) + 300);
+  }
+  const hasard = (a, b) => a + Math.random() * (b - a);
+  const COEURS = ["❤️", "💖", "💕", "💗", "💘"];
+  function celebration(i) {
+    const W = innerWidth, H = innerHeight;
+    const cx = W / 2, cy = H * .45;
+    const T = (x, y, s = 1, rot = 0) => `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${s}) rotate(${rot}deg)`;
+    const animations = [
+      () => { // Juin : un gros cœur qui gonfle puis explose
+        particule("❤️", cx, cy, [{ transform: T(0, 0, .2), opacity: 0 }, { transform: T(0, 0, 3.2), opacity: 1, offset: .55 }, { transform: T(0, 0, 4), opacity: 0 }], { duree: 900, taille: 2.4, easing: "ease-in" });
+        for (let k = 0; k < 28; k++) {
+          const ang = (k / 28) * Math.PI * 2, d = hasard(110, 200);
+          particule(COEURS[k % 5], cx, cy, [{ transform: T(0, 0, .3), opacity: 1 }, { transform: T(Math.cos(ang) * d, Math.sin(ang) * d, 1, hasard(-90, 90)), opacity: 0 }], { duree: 1100, delai: 520, taille: hasard(1, 1.8) });
+        }
+      },
+      () => { // Juillet : plein de cœurs qui s'envolent depuis le bas
+        for (let k = 0; k < 26; k++) {
+          const x = hasard(20, W - 20);
+          particule(COEURS[k % 5], x, H + 30, [{ transform: T(0, 0), opacity: 0 }, { opacity: 1, offset: .15 }, { transform: T(hasard(-60, 60), -H - 80, hasard(.8, 1.4), hasard(-30, 30)), opacity: 0 }], { duree: hasard(1800, 2600), delai: hasard(0, 700), taille: hasard(1.2, 2.2), easing: "ease-out" });
+        }
+      },
+      () => { // Août : une pluie de cœurs qui tombent
+        for (let k = 0; k < 30; k++) {
+          const x = hasard(10, W - 10);
+          particule(["💋", "❤️", "🔥", "💦", "💕"][k % 5], x, -40, [{ transform: T(0, 0, 1, 0), opacity: 1 }, { transform: T(hasard(-40, 40), H + 80, 1, hasard(-180, 180)), opacity: .9 }], { duree: hasard(1500, 2300), delai: hasard(0, 800), taille: hasard(1.1, 2), easing: "ease-in" });
+        }
+      },
+      () => { // Septembre : un anneau de cœurs qui tourne et s'agrandit
+        for (let k = 0; k < 18; k++) {
+          const a0 = (k / 18) * Math.PI * 2;
+          const images = [];
+          for (let t = 0; t <= 1.0001; t += .125) {
+            const a = a0 + t * Math.PI * 2, d = 20 + t * 170;
+            images.push({ transform: T(Math.cos(a) * d, Math.sin(a) * d, .6 + t * .8), opacity: t > .8 ? (1 - t) * 5 : 1 });
+          }
+          particule(k % 3 ? "💗" : "🚆", cx, cy, images, { duree: 1700, easing: "linear", taille: 1.4 });
+        }
+      },
+      () => { // Octobre : un cœur qui bat trois fois puis s'envole
+        particule("💓", cx, cy, [
+          { transform: T(0, 0, .5), opacity: 0 }, { transform: T(0, 0, 2.6), opacity: 1, offset: .12 }, { transform: T(0, 0, 2), offset: .22 },
+          { transform: T(0, 0, 3), offset: .34 }, { transform: T(0, 0, 2), offset: .46 }, { transform: T(0, 0, 3.4), offset: .6 },
+          { transform: T(0, 0, 2.4), offset: .72 }, { transform: T(0, -H * .6, 1.2), opacity: 0 }], { duree: 2000, easing: "ease-in-out", taille: 2.2 });
+        for (let k = 0; k < 12; k++) particule("⛸️", hasard(20, W - 20), hasard(H * .2, H * .8), [{ transform: T(-60, 0, .4), opacity: 0 }, { opacity: 1, offset: .3 }, { transform: T(60, -20, 1), opacity: 0 }], { duree: 1200, delai: 1100 + k * 60, taille: 1.2 });
+      },
+      () => { // Novembre : un feu d'artifice de cœurs
+        for (let b = 0; b < 4; b++) {
+          const bx = hasard(W * .2, W * .8), by = hasard(H * .2, H * .55);
+          for (let k = 0; k < 14; k++) {
+            const ang = (k / 14) * Math.PI * 2, d = hasard(60, 110);
+            particule(["✨", "💖", "⭐", "💕"][k % 4], bx, by, [{ transform: T(0, 0, .2), opacity: 1 }, { transform: T(Math.cos(ang) * d, Math.sin(ang) * d + 40, 1), opacity: 0 }], { duree: 1200, delai: b * 380, taille: hasard(.9, 1.5), easing: "cubic-bezier(.1,.8,.4,1)" });
+          }
+        }
+      },
+      () => { // Décembre : une neige de cœurs et de flocons pour Noël
+        for (let k = 0; k < 40; k++) {
+          const x = hasard(0, W), dx = hasard(-50, 50);
+          particule(["❄️", "❤️", "🎄", "✨", "🎁"][k % 5], x, -30, [
+            { transform: T(0, 0, 1), opacity: 0 }, { opacity: 1, offset: .1 },
+            { transform: T(dx, H * .5, 1, 90), offset: .5 }, { transform: T(-dx, H + 60, 1, 180), opacity: .8 }],
+            { duree: hasard(2600, 3600), delai: hasard(0, 1400), taille: hasard(1, 1.9), easing: "linear" });
+        }
+      },
+    ];
+    (animations[i] || animations[0])();
   }
 
   // ---------- Visionneuse plein écran ----------
